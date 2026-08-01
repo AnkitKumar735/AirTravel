@@ -1,0 +1,220 @@
+<div class="crew-management-container">
+  <div class="container">
+    <div class="page-header">
+      <div class="header-content">
+        <!-- Back to Dashboard button removed -->
+        <div>
+          <h1>Crew Management</h1>
+          <p>Manage flight crew members and their assignments</p>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-success" (click)="toggleCreate()">
+          <i class="fas fa-plus me-2"></i>{{ showCreateForm ? 'Close Form' : 'Add New Crew Member' }}
+        </button>
+        <button class="btn btn-outline-primary" (click)="reload()">
+          <i class="fas fa-sync me-2"></i>Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Create Crew Form -->
+    <div class="create-crew-form" *ngIf="showCreateForm">
+      <div class="form-card">
+        <h3>Add New Crew Member</h3>
+        <form [formGroup]="crewForm" (ngSubmit)="onSubmit()">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="crewCode">Crew Code *</label>
+              <input id="crewCode" formControlName="crewCode" class="form-control" placeholder="e.g., C001" />
+              <div *ngIf="crewCode?.invalid && crewCode?.touched" class="invalid-feedback d-block">
+                <small>Crew code is required (3-20 characters, A-Z, 0-9, -, _)</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="name">Name *</label>
+              <input id="name" formControlName="name" class="form-control" placeholder="e.g., John Smith" />
+              <div *ngIf="name?.invalid && name?.touched" class="invalid-feedback d-block">
+                <small>Name is required</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="position">Position *</label>
+              <select id="position" formControlName="position" class="form-control">
+                <option value="">Select Position</option>
+                <option value="PILOT">Pilot</option>
+                <option value="CO_PILOT">Co-Pilot</option>
+                <option value="FLIGHT_ATTENDANT">Flight Attendant</option>
+              </select>
+              <div *ngIf="position?.invalid && position?.touched" class="invalid-feedback d-block">
+                <small>Position is required</small>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions mt-3">
+            <button type="button" class="btn btn-secondary" (click)="cancelCreate()">Cancel</button>
+            <button type="submit" class="btn btn-success" [disabled]="crewForm.invalid || isSubmitting">
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+              {{ isSubmitting ? 'Creating...' : 'Create Crew Member' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Crew List -->
+    <div class="crew-list">
+      <div *ngIf="loading" class="loading-section">
+        <div class="spinner-border"></div>
+        <p>Loading crew members...</p>
+      </div>
+
+      <div *ngIf="!loading && crewMembers.length === 0" class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>No Crew Members Found</h3>
+        <p>Start by adding your first crew member to manage flight assignments.</p>
+        <button class="btn btn-primary" (click)="toggleCreate()">
+          <i class="fas fa-plus me-2"></i>Add First Crew Member
+        </button>
+      </div>
+
+      <div *ngIf="!loading && crewMembers.length > 0" class="crew-grid">
+        <div *ngFor="let crew of crewMembers; trackBy: trackByCrewId" class="crew-card">
+          <div class="crew-header">
+            <div class="crew-info">
+              <h4>{{ crew.name }}</h4>
+              <p class="crew-code">{{ crew.crewCode }}</p>
+            </div>
+            <span class="status-badge status-{{ crew.status.toLowerCase() }}">
+              {{ crew.status }}
+            </span>
+          </div>
+
+          <div class="crew-body">
+            <div class="detail-item">
+              <i class="fas fa-id-badge"></i>
+              <span>Position: {{ crew.position }}</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-calendar"></i>
+              <span>Added: {{ formatDate(crew.createdAt) }}</span>
+            </div>
+          </div>
+
+          <div class="crew-actions">
+            <div class="btn-group" *ngIf="statusMenuFor !== crew.crewId">
+              <button class="btn btn-sm btn-outline-secondary" (click)="openStatusMenu(crew)" title="Change Status">
+                <i class="fas fa-exchange-alt"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-primary" (click)="openEdit(crew)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(crew)"
+                      [disabled]="deletingCrew === crew.crewId" title="Delete">
+                <span *ngIf="deletingCrew === crew.crewId" class="spinner-border spinner-border-sm"></span>
+                <i *ngIf="deletingCrew !== crew.crewId" class="fas fa-trash"></i>
+              </button>
+            </div>
+
+            <!-- Status change menu -->
+            <div class="status-menu" *ngIf="statusMenuFor === crew.crewId">
+              <button class="btn btn-sm btn-success"
+                      (click)="changeStatus(crew,'AVAILABLE')"
+                      [disabled]="updatingStatus || crew.status === 'AVAILABLE'"
+                      [title]="crew.status === 'ASSIGNED' ? 'Click to check if crew can be made available (will verify flight assignments)' : ''">
+                Available
+              </button>
+              <button class="btn btn-sm btn-warning" (click)="changeStatus(crew,'ASSIGNED')"
+                      [disabled]="updatingStatus || crew.status === 'ASSIGNED'">Assigned</button>
+              <button class="btn btn-sm btn-danger" (click)="changeStatus(crew,'UNAVAILABLE')"
+                      [disabled]="updatingStatus || crew.status === 'UNAVAILABLE'">Unavailable</button>
+              <button class="btn btn-sm btn-link" (click)="closeStatusMenu()">×</button>
+              <div *ngIf="crew.status === 'ASSIGNED'" class="status-warning">
+                <small class="text-muted">
+                  <i class="fas fa-info-circle"></i>
+                  System will check active flight assignments
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div *ngIf="showEditModal" class="modal-overlay" (click)="closeEdit()">
+      <div class="modal-content wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5>Edit Crew Member</h5>
+          <button class="btn-close" (click)="closeEdit()">×</button>
+        </div>
+        <form (ngSubmit)="saveEdit()" *ngIf="editModel">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Crew Code</label>
+                <input class="form-control" [(ngModel)]="editModel.crewCode" name="editCode" required pattern="^[A-Z0-9_-]{3,20}$" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Name</label>
+                <input class="form-control" [(ngModel)]="editModel.name" name="editName" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Position</label>
+                <select class="form-control" [(ngModel)]="editModel.position" name="editPosition" required>
+                  <option value="PILOT">PILOT</option>
+                  <option value="CO_PILOT">CO_PILOT</option>
+                  <option value="FLIGHT_ATTENDANT">FLIGHT_ATTENDANT</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select class="form-control" [(ngModel)]="editModel.status" name="editStatus" required>
+                  <option value="AVAILABLE">AVAILABLE</option>
+                  <option value="ASSIGNED">ASSIGNED</option>
+                  <option value="UNAVAILABLE">UNAVAILABLE</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeEdit()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="savingEdit">
+              <span *ngIf="savingEdit" class="spinner-border spinner-border-sm me-2"></span>
+              {{ savingEdit ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div *ngIf="showDeleteModal" class="modal-overlay" (click)="cancelDelete()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5>Confirm Delete</h5>
+          <button class="btn-close" (click)="cancelDelete()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Warning!</strong> This action cannot be undone.
+          </div>
+          <p>Are you sure you want to delete this crew member?</p>
+          <div class="crew-info-modal" *ngIf="crewToDelete">
+            <strong>{{ crewToDelete.name }}</strong><br>
+            <small>{{ crewToDelete.crewCode }} - {{ crewToDelete.position }}</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+          <button class="btn btn-danger" (click)="deleteCrew()" [disabled]="deletingCrew === crewToDelete?.crewId">
+            <span *ngIf="deletingCrew === crewToDelete?.crewId" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="deletingCrew !== crewToDelete?.crewId" class="fas fa-trash me-2"></i>
+            {{ deletingCrew === crewToDelete?.crewId ? 'Deleting...' : 'Delete Crew Member' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

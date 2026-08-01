@@ -1,0 +1,146 @@
+server:
+  port: 8080
+  # Fix HTTP header size issue
+  max-http-header-size: 16KB
+  netty:
+    max-initial-line-length: 16384
+
+spring:
+  application:
+    name: api-gateway
+
+  # Security Configuration
+  security:
+    user:
+      name: gateway
+      password: gateway123
+      roles: GATEWAY
+
+  cloud:
+    gateway:
+      # Fix header size and forwarding issues
+      forwarded:
+        enabled: false
+      x-forwarded:
+        enabled: false
+
+      # CORS CONFIGURATION REMOVED FROM YAML - Now handled in Java SecurityConfig only
+      # This prevents duplicate Access-Control-Allow-Origin headers
+
+      # Enhanced Routes with Security Context
+      routes:
+        # Gateway Actuator Routes (Handle locally - MUST BE FIRST)
+        - id: gateway-actuator
+          uri: http://localhost:8080
+          predicates:
+            - Path=/actuator/**
+          filters:
+            - StripPrefix=0
+
+        # Auth Service Routes (Port 8081) - No JWT required
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/auth/(?<segment>.*)
+                replacement: /api/auth/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+
+        # Flight Service Routes (Port 8082) - JWT required
+        - id: flight-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/flights/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/flights/(?<segment>.*)
+                replacement: /api/flights/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+            - JwtForwardingFilter
+
+        # Aircraft Service Routes (Port 8082) - JWT required
+        - id: aircraft-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/aircraft/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/aircraft/(?<segment>.*)
+                replacement: /api/aircraft/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+            - JwtForwardingFilter
+
+        # Crew Service Routes (Port 8082) - JWT required
+        - id: crew-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/crew/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/crew/(?<segment>.*)
+                replacement: /api/crew/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+            - JwtForwardingFilter
+
+        # Routes Service Routes (Port 8082) - JWT required
+        - id: routes-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/routes/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/routes/(?<segment>.*)
+                replacement: /api/routes/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+
+        # Booking Service Routes (Port 8083) - JWT required
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/bookings/(?<segment>.*)
+                replacement: /api/bookings/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+            - JwtForwardingFilter
+
+        # Passenger Booking Service Routes (Port 8083) - JWT required
+        - id: passenger-booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/passenger/bookings/**
+          filters:
+            - name: RewritePath
+              args:
+                regexp: /api/passenger/bookings/(?<segment>.*)
+                replacement: /api/passenger/bookings/${segment}
+            - AddRequestHeader=X-Gateway-Source, api-gateway
+            - JwtForwardingFilter
+
+# Management endpoints for Gateway
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    com.airtravel.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG

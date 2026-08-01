@@ -1,0 +1,40 @@
+# Test application properties for AuthController tests
+spring.application.name=auth-service-test
+
+# H2 In-Memory Database Configuration for Testing
+spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+# JPA Configuration for Tests
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.format_sql=false
+
+# JWT Configuration for Tests
+jwt.secret=testSecretKeyForJWTTokenGenerationInTestEnvironmentThatShouldBeLongEnough
+jwt.expiration=3600
+jwt.refresh-expiration=86400
+
+# Logging Configuration for Tests
+logging.level.org.springframework.security=WARN
+logging.level.org.springframework.web=WARN
+logging.level.com.airtravel=DEBUG
+logging.level.org.hibernate.SQL=WARN
+
+# Server Configuration for Tests
+server.port=0
+server.servlet.context-path=
+
+# Security Configuration for Tests
+spring.security.user.name=test
+spring.security.user.password=test
+
+# Test-specific properties
+spring.test.database.replace=none
+spring.jpa.defer-datasource-initialization=true
+
+# Disable unnecessary auto-configurations for tests
+spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration

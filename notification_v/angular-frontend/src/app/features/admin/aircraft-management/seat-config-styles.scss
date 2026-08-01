@@ -1,0 +1,270 @@
+/* Seat Configuration Display Styles */
+.seat-config-display {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+.seat-class {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin: 8px 0;
+  background: white;
+  border-radius: 6px;
+  border-left: 4px solid #007bff;
+}
+
+.seat-icon {
+  margin-right: 12px;
+  font-size: 1.2em;
+  color: #007bff;
+}
+
+.seat-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.class-name {
+  font-weight: 600;
+  color: #333;
+}
+
+.seat-count {
+  font-size: 0.9em;
+  color: #666;
+  margin-top: 2px;
+}
+
+.seat-total {
+  margin-top: 15px;
+  padding: 10px;
+  background: #e9ecef;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+  color: #495057;
+}
+
+/* Aircraft Config Display for Flight Creation */
+.aircraft-config-display {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+.aircraft-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.aircraft-header h4 {
+  color: #495057;
+  margin-bottom: 8px;
+}
+
+.total-capacity {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #007bff;
+  margin: 0;
+}
+
+.seat-classes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.seat-class-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-left: 4px solid #007bff;
+  transition: transform 0.2s ease;
+}
+
+.seat-class-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.seat-class-card .seat-icon {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.seat-class-card .seat-icon i {
+  font-size: 2em;
+  color: #007bff;
+}
+
+.seat-class-card h5 {
+  text-align: center;
+  margin-bottom: 8px;
+  color: #495057;
+  font-weight: 600;
+}
+
+.seat-class-card .seat-count {
+  text-align: center;
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #007bff;
+  margin-bottom: 15px;
+}
+
+.pricing-input {
+  margin-top: 15px;
+}
+
+.pricing-input label {
+  font-size: 0.9em;
+  color: #666;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.pricing-input .form-control {
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Business class styling */
+.seat-class-card:nth-child(2) {
+  border-left-color: #ffc107;
+}
+
+.seat-class-card:nth-child(2) .seat-icon i {
+  color: #ffc107;
+}
+
+.seat-class-card:nth-child(2) .seat-count {
+  color: #ffc107;
+}
+
+/* First class styling */
+.seat-class-card:nth-child(3) {
+  border-left-color: #dc3545;
+}
+
+.seat-class-card:nth-child(3) .seat-icon i {
+  color: #dc3545;
+}
+
+.seat-class-card:nth-child(3) .seat-count {
+  color: #dc3545;
+}
+
+/* Form section styling improvements */
+.form-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-section h3,
+.form-section h4 {
+  color: #495057;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.alert {
+  border-radius: 6px;
+  border: none;
+  padding: 12px 16px;
+}
+
+.alert-info {
+  background-color: #e3f2fd;
+  color: #0277bd;
+  border-left: 4px solid #2196f3;
+}
+
+.alert-warning {
+  background-color: #fff3e0;
+  color: #ef6c00;
+  border-left: 4px solid #ff9800;
+}
+
+.alert-success {
+  background-color: #e8f5e8;
+  color: #2e7d32;
+  border-left: 4px solid #4caf50;
+}
+
+/* Form actions styling */
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid #e9ecef;
+}
+
+/* Preview card styling */
+.preview-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+  border-left: 4px solid #28a745;
+}
+
+.preview-card h3 {
+  color: #495057;
+  margin-bottom: 15px;
+}
+
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.preview-row:last-child {
+  border-bottom: none;
+}
+
+.preview-row .label {
+  font-weight: 600;
+  color: #666;
+}
+
+.preview-row .value {
+  color: #495057;
+  font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .seat-classes-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+}

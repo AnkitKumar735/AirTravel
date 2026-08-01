@@ -1,0 +1,623 @@
+<!--<div class="aircraft-management-container">-->
+<!--  <div class="container">-->
+<!--    &lt;!&ndash; Header &ndash;&gt;-->
+<!--    <div class="management-header">-->
+<!--      <div>-->
+<!--        <h1>Aircraft Management</h1>-->
+<!--        <p>View and manage all aircraft in your fleet</p>-->
+<!--      </div>-->
+<!--      <div class="header-actions">-->
+<!--        <button class="btn btn-success" (click)="toggleCreate()">-->
+<!--          <i class="fas fa-plus me-2"></i>{{ showCreateForm ? 'Close Form' : 'Add New Aircraft' }}-->
+<!--        </button>-->
+<!--        <button class="btn btn-outline-secondary" (click)="navigateToCreate()">-->
+<!--          <i class="fas fa-plus me-2"></i>Create Aircraft (Full Form)-->
+<!--        </button>-->
+<!--        <button class="btn btn-outline-primary" (click)="refreshAircraft()">-->
+<!--          <i class="fas fa-sync me-2"></i>Refresh-->
+<!--        </button>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Create Aircraft Form &ndash;&gt;-->
+<!--    <div class="create-aircraft-form" *ngIf="showCreateForm">-->
+<!--      <div class="form-card">-->
+<!--        <h3>Add New Aircraft</h3>-->
+<!--        <form [formGroup]="aircraftForm" (ngSubmit)="onSubmit()">-->
+<!--          <div class="form-row">-->
+<!--            <div class="form-group">-->
+<!--              <label for="aircraftCode">Aircraft Code *</label>-->
+<!--              <input id="aircraftCode" formControlName="aircraftCode" class="form-control" placeholder="e.g., AC001" />-->
+<!--              <div *ngIf="aircraftCode?.invalid && aircraftCode?.touched" class="invalid-feedback d-block">-->
+<!--                <small>Aircraft code is required (3-20 characters, A-Z, 0-9, -, _)</small>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--            <div class="form-group">-->
+<!--              <label for="manufacturer">Manufacturer *</label>-->
+<!--              <input id="manufacturer" formControlName="manufacturer" class="form-control" placeholder="e.g., Boeing" />-->
+<!--              <div *ngIf="manufacturer?.invalid && manufacturer?.touched" class="invalid-feedback d-block">-->
+<!--                <small>Manufacturer is required</small>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--            <div class="form-group">-->
+<!--              <label for="model">Model *</label>-->
+<!--              <input id="model" formControlName="model" class="form-control" placeholder="e.g., 737-800" />-->
+<!--              <div *ngIf="model?.invalid && model?.touched" class="invalid-feedback d-block">-->
+<!--                <small>Model is required</small>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--            <div class="form-group">-->
+<!--              <label for="capacity">Capacity *</label>-->
+<!--              <input type="number" id="capacity" formControlName="capacity" class="form-control" placeholder="e.g., 180" min="1" max="1000" />-->
+<!--              <div *ngIf="capacity?.invalid && capacity?.touched" class="invalid-feedback d-block">-->
+<!--                <small>Capacity is required (1-1000 passengers)</small>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <div class="form-actions mt-3">-->
+<!--            <button type="button" class="btn btn-secondary" (click)="cancelCreate()">Cancel</button>-->
+<!--            <button type="submit" class="btn btn-success" [disabled]="aircraftForm.invalid || isSubmitting">-->
+<!--              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>-->
+<!--              {{ isSubmitting ? 'Creating...' : 'Create Aircraft' }}-->
+<!--            </button>-->
+<!--          </div>-->
+<!--        </form>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Loading State &ndash;&gt;-->
+<!--    <div *ngIf="loading" class="loading-section">-->
+<!--      <div class="loading-spinner">-->
+<!--        <div class="spinner-border"></div>-->
+<!--        <p>Loading aircraft data...</p>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Aircraft List &ndash;&gt;-->
+<!--    <div class="aircraft-list" *ngIf="!loading">-->
+<!--      <div *ngIf="aircraft.length === 0" class="empty-state">-->
+<!--        <i class="fas fa-plane-departure"></i>-->
+<!--        <h3>No Aircraft Found</h3>-->
+<!--        <p>Start by adding your first aircraft to the fleet.</p>-->
+<!--        <button class="btn btn-primary" (click)="toggleCreate()">-->
+<!--          <i class="fas fa-plus me-2"></i>Add Aircraft-->
+<!--        </button>-->
+<!--      </div>-->
+
+<!--      <div *ngIf="aircraft.length > 0" class="aircraft-grid">-->
+<!--        <div *ngFor="let ac of aircraft; trackBy: trackByAircraftId" class="aircraft-card">-->
+<!--          <div class="aircraft-header">-->
+<!--            <div class="aircraft-info">-->
+<!--              <h4>{{ ac.aircraftCode }}</h4>-->
+<!--              <p class="aircraft-model">{{ ac.manufacturer }} {{ ac.model }}</p>-->
+<!--            </div>-->
+<!--            <div class="aircraft-status">-->
+<!--              <span class="status-badge status-{{ ac.status.toLowerCase() }}">-->
+<!--                {{ ac.status }}-->
+<!--              </span>-->
+<!--            </div>-->
+<!--          </div>-->
+
+<!--          <div class="aircraft-body">-->
+<!--            <div class="aircraft-details">-->
+<!--              <div class="detail-item">-->
+<!--                <i class="fas fa-users"></i>-->
+<!--                <span>Capacity: {{ ac.capacity }} passengers</span>-->
+<!--              </div>-->
+<!--              <div class="detail-item">-->
+<!--                <i class="fas fa-calendar"></i>-->
+<!--                <span>Added: {{ formatDate(ac.createdAt) }}</span>-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--            <div class="aircraft-actions">-->
+<!--              <div class="btn-group" *ngIf="statusMenuFor !== ac.aircraftId">-->
+<!--                <button class="btn btn-sm btn-outline-secondary" (click)="openStatusMenu(ac)" title="Change Status">-->
+<!--                  <i class="fas fa-exchange-alt me-1"></i>Status-->
+<!--                </button>-->
+<!--                <button class="btn btn-sm btn-outline-primary" (click)="openEdit(ac)" title="Edit">-->
+<!--                  <i class="fas fa-edit me-1"></i>Edit-->
+<!--                </button>-->
+<!--                <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(ac)" [disabled]="deletingId === ac.aircraftId" title="Delete">-->
+<!--                  <span *ngIf="deletingId === ac.aircraftId" class="spinner-border spinner-border-sm me-1"></span>-->
+<!--                  <i *ngIf="deletingId !== ac.aircraftId" class="fas fa-trash me-1"></i>-->
+<!--                  {{ deletingId === ac.aircraftId ? 'Deleting...' : 'Delete' }}-->
+<!--                </button>-->
+<!--              </div>-->
+
+<!--              &lt;!&ndash; Status quick menu &ndash;&gt;-->
+<!--              <div class="status-menu" *ngIf="statusMenuFor === ac.aircraftId">-->
+<!--                <button class="btn btn-sm btn-success" [disabled]="updatingStatus || ac.status === 'ACTIVE'" (click)="changeStatus(ac, 'ACTIVE')">Active</button>-->
+<!--                <button class="btn btn-sm btn-warning" [disabled]="updatingStatus || ac.status === 'MAINTENANCE'" (click)="changeStatus(ac, 'MAINTENANCE')">Maintenance</button>-->
+<!--                <button class="btn btn-sm btn-danger" [disabled]="updatingStatus || ac.status === 'RETIRED'" (click)="changeStatus(ac, 'RETIRED')">Retired</button>-->
+<!--                <button class="btn btn-sm btn-link" (click)="closeStatusMenu()">×</button>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Delete Confirmation Modal &ndash;&gt;-->
+<!--    <div *ngIf="showDeleteModal" class="modal-overlay">-->
+<!--      <div class="modal-content show" (click)="$event.stopPropagation()">-->
+<!--        <div class="modal-header">-->
+<!--          <h5>Confirm Delete</h5>-->
+<!--          <button class="btn-close" (click)="cancelDelete()">×</button>-->
+<!--        </div>-->
+<!--        <div class="modal-body">-->
+<!--          <div class="alert alert-warning">-->
+<!--            <i class="fas fa-exclamation-triangle me-2"></i>-->
+<!--            <strong>Warning:</strong> This action cannot be undone.-->
+<!--          </div>-->
+<!--          <p>Are you sure you want to delete this aircraft?</p>-->
+<!--          <div class="aircraft-info-modal" *ngIf="aircraftToDelete">-->
+<!--            <strong>{{ aircraftToDelete.aircraftCode }}</strong><br>-->
+<!--            {{ aircraftToDelete.manufacturer }} {{ aircraftToDelete.model }}-->
+<!--          </div>-->
+<!--        </div>-->
+<!--        <div class="modal-footer">-->
+<!--          <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>-->
+<!--          <button class="btn btn-danger" (click)="deleteAircraft()">-->
+<!--            <i class="fas fa-trash me-2"></i>Delete Aircraft-->
+<!--          </button>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Edit Modal &ndash;&gt;-->
+<!--    <div *ngIf="showEditModal" class="modal-overlay">-->
+<!--      <div class="modal-content wide show" (click)="$event.stopPropagation()">-->
+<!--        <div class="modal-header">-->
+<!--          <h5>Edit Aircraft</h5>-->
+<!--          <button class="btn-close" (click)="closeEdit()">×</button>-->
+<!--        </div>-->
+<!--        <form (ngSubmit)="saveAircraft()" *ngIf="editModel">-->
+<!--          <div class="modal-body edit-form">-->
+<!--            <div class="row g-3">-->
+<!--              <div class="col-md-6">-->
+<!--                <label class="form-label">Aircraft Code</label>-->
+<!--                <input class="form-control" [(ngModel)]="editModel.aircraftCode" name="code" required pattern="^[A-Z0-9_-]{3,20}$" />-->
+<!--              </div>-->
+<!--              <div class="col-md-6">-->
+<!--                <label class="form-label">Manufacturer</label>-->
+<!--                <input class="form-control" [(ngModel)]="editModel.manufacturer" name="manufacturer" required />-->
+<!--              </div>-->
+<!--              <div class="col-md-6">-->
+<!--                <label class="form-label">Model</label>-->
+<!--                <input class="form-control" [(ngModel)]="editModel.model" name="model" required />-->
+<!--              </div>-->
+<!--              <div class="col-md-6">-->
+<!--                <label class="form-label">Capacity</label>-->
+<!--                <input type="number" class="form-control" [(ngModel)]="editModel.capacity" name="capacity" required min="1" max="1000" />-->
+<!--              </div>-->
+<!--              <div class="col-md-6">-->
+<!--                <label class="form-label">Status</label>-->
+<!--                <select class="form-control" [(ngModel)]="editModel.status" name="status" required>-->
+<!--                  <option value="ACTIVE">ACTIVE</option>-->
+<!--                  <option value="MAINTENANCE">MAINTENANCE</option>-->
+<!--                  <option value="RETIRED">RETIRED</option>-->
+<!--                </select>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <div class="modal-footer">-->
+<!--            <button class="btn btn-secondary" (click)="closeEdit()">Cancel</button>-->
+<!--            <button class="btn btn-primary" type="submit">-->
+<!--              <i class="fas fa-save me-2"></i>Save Changes-->
+<!--            </button>-->
+<!--          </div>-->
+<!--        </form>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
+
+
+<div class="aircraft-management-container">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1><i class="fas fa-plane me-2"></i>Aircraft Management</h1>
+        <p>Manage your fleet of aircraft with full CRUD operations</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" (click)="toggleCreate()" [disabled]="loading">
+          <i class="fas fa-plus me-2"></i>Add New Aircraft
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-plane"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ aircraftList.length }}</h3>
+          <p>Total Aircraft</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-check-circle text-success"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ getAircraftByStatus(AircraftStatus.ACTIVE).length }}</h3>
+          <p>Active Aircraft</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-wrench text-warning"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ getAircraftByStatus(AircraftStatus.MAINTENANCE).length }}</h3>
+          <p>In Maintenance</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-times-circle text-danger"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ getAircraftByStatus(AircraftStatus.INACTIVE).length }}</h3>
+          <p>Inactive</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Aircraft Form -->
+    <div class="form-card" *ngIf="showCreateForm">
+      <div class="form-header">
+        <h3><i class="fas fa-plus me-2"></i>Add New Aircraft</h3>
+        <button class="btn btn-outline-secondary btn-sm" (click)="cancelCreate()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form [formGroup]="aircraftForm" (ngSubmit)="onSubmit()" class="aircraft-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="aircraftCode">Aircraft Code *</label>
+            <input
+              type="text"
+              id="aircraftCode"
+              formControlName="aircraftCode"
+              class="form-control"
+              placeholder="e.g., AI-001"
+              [class.is-invalid]="aircraftCode?.invalid && aircraftCode?.touched">
+            <div *ngIf="aircraftCode?.invalid && aircraftCode?.touched" class="invalid-feedback">
+              <small *ngIf="aircraftCode?.errors?.['required']">Aircraft code is required</small>
+              <small *ngIf="aircraftCode?.errors?.['pattern']">Please enter a valid aircraft code (e.g., AI-001)</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="manufacturer">Manufacturer *</label>
+            <select
+              id="manufacturer"
+              formControlName="manufacturer"
+              class="form-control"
+              [class.is-invalid]="manufacturer?.invalid && manufacturer?.touched">
+              <option value="">Select Manufacturer</option>
+              <option *ngFor="let mfg of manufacturers" [value]="mfg">{{ mfg }}</option>
+            </select>
+            <div *ngIf="manufacturer?.invalid && manufacturer?.touched" class="invalid-feedback">
+              <small>Please select a manufacturer</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="model">Model *</label>
+            <input
+              type="text"
+              id="model"
+              formControlName="model"
+              class="form-control"
+              placeholder="e.g., 737-800"
+              [class.is-invalid]="model?.invalid && model?.touched">
+            <div *ngIf="model?.invalid && model?.touched" class="invalid-feedback">
+              <small>Model is required</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="capacity">Passenger Capacity *</label>
+            <input
+              type="number"
+              id="capacity"
+              formControlName="capacity"
+              class="form-control"
+              placeholder="e.g., 180"
+              min="1"
+              max="850"
+              [class.is-invalid]="capacity?.invalid && capacity?.touched">
+            <div *ngIf="capacity?.invalid && capacity?.touched" class="invalid-feedback">
+              <small *ngIf="capacity?.errors?.['required']">Capacity is required</small>
+              <small *ngIf="capacity?.errors?.['min']">Capacity must be at least 1</small>
+              <small *ngIf="capacity?.errors?.['max']">Capacity cannot exceed 850</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="yearManufactured">Year Manufactured *</label>
+            <input
+              type="number"
+              id="yearManufactured"
+              formControlName="yearManufactured"
+              class="form-control"
+              placeholder="e.g., 2020"
+              [min]="1950"
+              [max]="currentYear"
+              [class.is-invalid]="yearManufactured?.invalid && yearManufactured?.touched">
+            <div *ngIf="yearManufactured?.invalid && yearManufactured?.touched" class="invalid-feedback">
+              <small *ngIf="yearManufactured?.errors?.['required']">Year is required</small>
+              <small *ngIf="yearManufactured?.errors?.['min']">Year must be 1950 or later</small>
+              <small *ngIf="yearManufactured?.errors?.['max']">Year cannot be in the future</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="registrationNumber">Registration Number *</label>
+            <input
+              type="text"
+              id="registrationNumber"
+              formControlName="registrationNumber"
+              class="form-control"
+              placeholder="e.g., VT-AIR"
+              [class.is-invalid]="registrationNumber?.invalid && registrationNumber?.touched">
+            <div *ngIf="registrationNumber?.invalid && registrationNumber?.touched" class="invalid-feedback">
+              <small>Registration number is required</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="economySeats">Economy Seats *</label>
+            <input
+              type="number"
+              id="economySeats"
+              formControlName="economySeats"
+              class="form-control"
+              placeholder="e.g., 160"
+              min="0"
+              [class.is-invalid]="economySeats?.invalid && economySeats?.touched">
+            <div *ngIf="economySeats?.invalid && economySeats?.touched" class="invalid-feedback">
+              <small *ngIf="economySeats?.errors?.['required']">Economy seats are required</small>
+              <small *ngIf="economySeats?.errors?.['min']">Seats cannot be negative</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessSeats">Business Seats</label>
+            <input
+              type="number"
+              id="businessSeats"
+              formControlName="businessSeats"
+              class="form-control"
+              placeholder="e.g., 20"
+              min="0"
+              [class.is-invalid]="businessSeats?.invalid && businessSeats?.touched">
+            <div *ngIf="businessSeats?.invalid && businessSeats?.touched" class="invalid-feedback">
+              <small *ngIf="businessSeats?.errors?.['min']">Seats cannot be negative</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="firstClassSeats">First Class Seats</label>
+            <input
+              type="number"
+              id="firstClassSeats"
+              formControlName="firstClassSeats"
+              class="form-control"
+              placeholder="e.g., 10"
+              min="0"
+              [class.is-invalid]="firstClassSeats?.invalid && firstClassSeats?.touched">
+            <div *ngIf="firstClassSeats?.invalid && firstClassSeats?.touched" class="invalid-feedback">
+              <small *ngIf="firstClassSeats?.errors?.['min']">Seats cannot be negative</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline-secondary" (click)="cancelCreate()">
+            <i class="fas fa-times me-2"></i>Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="!aircraftForm.valid || isSubmitting"
+            class="btn btn-success">
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!isSubmitting" class="fas fa-plus me-2"></i>
+            {{ isSubmitting ? 'Adding Aircraft...' : 'Add Aircraft' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Aircraft List -->
+    <div class="data-card">
+      <div class="data-header">
+        <h3><i class="fas fa-list me-2"></i>Aircraft Fleet</h3>
+        <div class="data-actions">
+          <button class="btn btn-outline-primary btn-sm" (click)="reload()" [disabled]="loading">
+            <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
+            {{ loading ? 'Loading...' : 'Refresh' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-state">
+        <div class="spinner-border text-primary"></div>
+        <p>Loading aircraft...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && aircraftList.length === 0" class="empty-state">
+        <i class="fas fa-plane fa-3x"></i>
+        <h4>No Aircraft Found</h4>
+        <p>Start by adding your first aircraft to the fleet.</p>
+        <button class="btn btn-primary" (click)="toggleCreate()">
+          <i class="fas fa-plus me-2"></i>Add First Aircraft
+        </button>
+      </div>
+
+      <!-- Aircraft Cards -->
+      <div *ngIf="!loading && aircraftList.length > 0" class="aircraft-grid">
+        <div *ngFor="let aircraft of aircraftList; trackBy: trackByAircraftId" class="aircraft-card">
+          <div class="aircraft-header">
+            <div class="aircraft-info">
+              <h4>{{ aircraft.aircraftCode }}</h4>
+              <p>{{ aircraft.manufacturer }} {{ aircraft.model }}</p>
+            </div>
+            <div class="aircraft-status">
+                  <span class="status-badge" [ngClass]="getStatusClass(aircraft.status)">
+                    {{ aircraft.status }}
+                  </span>
+            </div>
+          </div>
+
+          <div class="aircraft-details">
+            <div class="detail-item">
+              <i class="fas fa-users"></i>
+              <span>{{ aircraft.capacity }} passengers</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-calendar"></i>
+              <span>{{ aircraft.yearManufactured }}</span>
+            </div>
+            <div class="detail-item">
+              <i class="fas fa-id-card"></i>
+              <span>{{ aircraft.registrationNumber }}</span>
+            </div>
+            <div class="detail-item" *ngIf="aircraft.createdAt">
+              <i class="fas fa-clock"></i>
+              <span>Added: {{ formatDate(aircraft.createdAt) }}</span>
+            </div>
+          </div>
+
+          <div class="aircraft-actions">
+            <button class="btn btn-outline-primary btn-sm" (click)="openEdit(aircraft)">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <div class="dropdown" [class.show]="statusMenuFor === aircraft.aircraftId">
+              <button
+                class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                (click)="openStatusMenu(aircraft)"
+                [disabled]="updatingStatus">
+                <i class="fas fa-cog"></i> Status
+              </button>
+              <div class="dropdown-menu" [class.show]="statusMenuFor === aircraft.aircraftId">
+                <button class="dropdown-item" (click)="changeStatus(aircraft, 'ACTIVE')"
+                        [class.active]="aircraft.status === 'ACTIVE'">
+                  <i class="fas fa-check-circle text-success"></i> Active
+                </button>
+                <button class="dropdown-item" (click)="changeStatus(aircraft, 'MAINTENANCE')"
+                        [class.active]="aircraft.status === 'MAINTENANCE'">
+                  <i class="fas fa-wrench text-warning"></i> Maintenance
+                </button>
+                <button class="dropdown-item" (click)="changeStatus(aircraft, 'INACTIVE')"
+                        [class.active]="aircraft.status === 'INACTIVE'">
+                  <i class="fas fa-times-circle text-danger"></i> Inactive
+                </button>
+              </div>
+            </div>
+            <button
+              class="btn btn-outline-danger btn-sm"
+              (click)="confirmDelete(aircraft)"
+              [disabled]="deletingAircraft === aircraft.aircraftId">
+              <span *ngIf="deletingAircraft === aircraft.aircraftId" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="deletingAircraft !== aircraft.aircraftId" class="fas fa-trash"></i>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div *ngIf="showEditModal" class="modal-overlay" (click)="closeEdit()">
+  <div class="modal-content wide show" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5><i class="fas fa-edit me-2"></i>Edit Aircraft</h5>
+      <button class="btn-close" (click)="closeEdit()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="editModel">
+      <form class="edit-form" (ngSubmit)="saveEdit()">
+        <div class="form-group">
+          <label for="editAircraftCode">Aircraft Code</label>
+          <input type="text" id="editAircraftCode" [(ngModel)]="editModel.aircraftCode" name="editAircraftCode" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="editManufacturer">Manufacturer</label>
+          <select id="editManufacturer" [(ngModel)]="editModel.manufacturer" name="editManufacturer" class="form-control">
+            <option *ngFor="let mfg of manufacturers" [value]="mfg">{{ mfg }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editModel">Model</label>
+          <input type="text" id="editModel" [(ngModel)]="editModel.model" name="editModel" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="editCapacity">Capacity</label>
+          <input type="number" id="editCapacity" [(ngModel)]="editModel.capacity" name="editCapacity" class="form-control" min="1" max="850" />
+        </div>
+        <div class="form-group">
+          <label for="editYear">Year Manufactured</label>
+          <input type="number" id="editYear" [(ngModel)]="editModel.yearManufactured" name="editYear" class="form-control" [min]="1950" [max]="currentYear" />
+        </div>
+        <div class="form-group">
+          <label for="editRegistration">Registration Number</label>
+          <input type="text" id="editRegistration" [(ngModel)]="editModel.registrationNumber" name="editRegistration" class="form-control" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeEdit()" [disabled]="savingEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="savingEdit">
+            <span *ngIf="savingEdit" class="spinner-border spinner-border-sm me-2"></span>
+            {{ savingEdit ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal" class="modal-overlay" (click)="cancelDelete()">
+  <div class="modal-content show" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5><i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Delete</h5>
+      <button class="btn-close" (click)="cancelDelete()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="aircraftToDelete">
+      <p>Are you sure you want to delete this aircraft?</p>
+      <div class="aircraft-summary">
+        <strong>{{ aircraftToDelete.aircraftCode }}</strong><br>
+        {{ aircraftToDelete.manufacturer }} {{ aircraftToDelete.model }}<br>
+        <small>Registration: {{ aircraftToDelete.registrationNumber }}</small>
+      </div>
+      <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        This action cannot be undone. The aircraft will be permanently removed from the system.
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="deleteAircraft()">
+          <i class="fas fa-trash me-2"></i>Delete Aircraft
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop" [class.show]="showEditModal || showDeleteModal" *ngIf="showEditModal || showDeleteModal" (click)="closeModals()"></div>
+

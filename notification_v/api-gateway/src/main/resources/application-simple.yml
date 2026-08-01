@@ -1,0 +1,62 @@
+server:
+  port: 8080
+  # Fix HTTP header size issue
+  max-http-header-size: 16KB
+  netty:
+    max-initial-line-length: 16384
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Disable excessive header forwarding to fix the header size issue
+      forwarded:
+        enabled: false
+      x-forwarded:
+        enabled: false
+
+      # Simplified routes without excessive headers
+      routes:
+        # Auth Service Routes
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        # Flight Service Routes (includes aircraft, crew, routes)
+        - id: flight-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/flights/**,/api/aircraft/**,/api/crew/**,/api/routes/**
+          filters:
+            - StripPrefix=0
+
+        # Booking Service Routes
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - StripPrefix=0
+
+# Management endpoints (requires actuator dependency)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    reactor.netty: WARN

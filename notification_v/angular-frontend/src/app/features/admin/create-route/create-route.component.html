@@ -1,0 +1,172 @@
+<div class="create-route-container">
+  <div class="container">
+    <div class="page-header">
+      <div class="header-content">
+        <h1>Create New Route</h1>
+        <p>Add a new flight route to the system</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline-secondary" (click)="goBack()">
+          <i class="fas fa-arrow-left me-2"></i>Back to Routes
+        </button>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form [formGroup]="routeForm" (ngSubmit)="onSubmit()">
+        <div class="form-section">
+          <h3>Route Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="routeCode">Route Code *</label>
+              <input
+                type="text"
+                id="routeCode"
+                formControlName="routeCode"
+                class="form-control"
+                placeholder="e.g., RT001"
+                [class.is-invalid]="routeCode?.invalid && routeCode?.touched">
+              <div *ngIf="routeCode?.invalid && routeCode?.touched" class="invalid-feedback">
+                <small>Route code is required (3-20 characters, A-Z, 0-9, -, _)</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Origin Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="originCity">Origin City *</label>
+              <input
+                type="text"
+                id="originCity"
+                formControlName="originCity"
+                class="form-control"
+                placeholder="e.g., Mumbai"
+                [class.is-invalid]="originCity?.invalid && originCity?.touched">
+              <div *ngIf="originCity?.invalid && originCity?.touched" class="invalid-feedback">
+                <small>Origin city is required</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="originAirport">Origin Airport Code *</label>
+              <input
+                type="text"
+                id="originAirport"
+                formControlName="originAirport"
+                class="form-control"
+                placeholder="e.g., BOM"
+                [class.is-invalid]="originAirport?.invalid && originAirport?.touched">
+              <div *ngIf="originAirport?.invalid && originAirport?.touched" class="invalid-feedback">
+                <small>Origin airport code is required</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Destination Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="destinationCity">Destination City *</label>
+              <input
+                type="text"
+                id="destinationCity"
+                formControlName="destinationCity"
+                class="form-control"
+                placeholder="e.g., Delhi"
+                [class.is-invalid]="destinationCity?.invalid && destinationCity?.touched">
+              <div *ngIf="destinationCity?.invalid && destinationCity?.touched" class="invalid-feedback">
+                <small>Destination city is required</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="destinationAirport">Destination Airport Code *</label>
+              <input
+                type="text"
+                id="destinationAirport"
+                formControlName="destinationAirport"
+                class="form-control"
+                placeholder="e.g., DEL"
+                [class.is-invalid]="destinationAirport?.invalid && destinationAirport?.touched">
+              <div *ngIf="destinationAirport?.invalid && destinationAirport?.touched" class="invalid-feedback">
+                <small>Destination airport code is required</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Route Specifications</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="distanceKm">Distance (km) *</label>
+              <input
+                type="number"
+                id="distanceKm"
+                formControlName="distanceKm"
+                class="form-control"
+                placeholder="e.g., 1148"
+                min="1"
+                step="1"
+                [class.is-invalid]="distanceKm?.invalid && distanceKm?.touched">
+              <div *ngIf="distanceKm?.invalid && distanceKm?.touched" class="invalid-feedback">
+                <small>Distance is required and must be greater than 0</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="estimatedDurationMinutes">Estimated Duration (minutes) *</label>
+              <input
+                type="number"
+                id="estimatedDurationMinutes"
+                formControlName="estimatedDurationMinutes"
+                class="form-control"
+                placeholder="e.g., 138"
+                min="1"
+                step="1"
+                [class.is-invalid]="estimatedDurationMinutes?.invalid && estimatedDurationMinutes?.touched">
+              <div *ngIf="estimatedDurationMinutes?.invalid && estimatedDurationMinutes?.touched" class="invalid-feedback">
+                <small>Duration is required and must be greater than 0</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">
+            <i class="fas fa-undo me-2"></i>Reset Form
+          </button>
+          <button type="submit" [disabled]="!routeForm.valid || isSubmitting" class="btn btn-success">
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!isSubmitting" class="fas fa-plus me-2"></i>
+            {{ isSubmitting ? 'Creating Route...' : 'Create Route' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Route Preview -->
+    <div class="preview-card" *ngIf="routeForm.valid">
+      <h3>Route Preview</h3>
+      <div class="preview-content">
+        <div class="preview-row">
+          <span class="label">Code:</span>
+          <span class="value">{{ routeForm.get('routeCode')?.value }}</span>
+        </div>
+        <div class="preview-row">
+          <span class="label">Route:</span>
+          <span class="value">{{ routeForm.get('originCity')?.value }} ({{ routeForm.get('originAirport')?.value }}) → {{ routeForm.get('destinationCity')?.value }} ({{ routeForm.get('destinationAirport')?.value }})</span>
+        </div>
+        <div class="preview-row">
+          <span class="label">Distance:</span>
+          <span class="value">{{ routeForm.get('distanceKm')?.value }} km</span>
+        </div>
+        <div class="preview-row">
+          <span class="label">Duration:</span>
+          <span class="value">{{ routeForm.get('estimatedDurationMinutes')?.value }} minutes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

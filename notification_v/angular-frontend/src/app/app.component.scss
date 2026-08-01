@@ -1,0 +1,19 @@
+// Main App Component Styles
+.app-container {
+  min-height: 100vh;
+  background: var(--gray-50);
+  position: relative;
+
+  // Ensure proper stacking context for overlays
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  // Loading and notification overlays have higher z-index
+  app-loading-spinner,
+  app-toast-notification {
+    z-index: 9999;
+  }
+}
+

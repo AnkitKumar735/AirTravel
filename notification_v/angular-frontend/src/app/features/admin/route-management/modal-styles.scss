@@ -1,0 +1,183 @@
+/* Global Modal Styles for Route Management */
+.modal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1050 !important;
+  display: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+
+  &.show {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .modal-dialog {
+    position: relative !important;
+    width: auto !important;
+    margin: 20px !important;
+    max-width: 600px !important;
+    pointer-events: none !important;
+
+    .modal-content {
+      position: relative !important;
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      pointer-events: auto !important;
+      background-color: #fff !important;
+      background-clip: padding-box !important;
+      border: 1px solid rgba(0, 0, 0, 0.2) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+      animation: modalSlideIn 0.3s ease-out !important;
+
+      .modal-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 20px 30px !important;
+        border-bottom: 1px solid #ecf0f1 !important;
+        background: #f8f9fa !important;
+        border-radius: 12px 12px 0 0 !important;
+
+        h5 {
+          margin: 0 !important;
+          color: #2c3e50 !important;
+          font-size: 1.3rem !important;
+          font-weight: 600 !important;
+        }
+
+        .btn-close {
+          background: none !important;
+          border: none !important;
+          font-size: 1.5rem !important;
+          color: #7f8c8d !important;
+          cursor: pointer !important;
+          padding: 0 !important;
+          width: 30px !important;
+          height: 30px !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          border-radius: 50% !important;
+          transition: all 0.3s ease !important;
+
+          &:hover {
+            background: #e9ecef !important;
+            color: #495057 !important;
+          }
+
+          &::before {
+            content: '×' !important;
+            font-size: 2rem !important;
+            line-height: 1 !important;
+          }
+        }
+      }
+
+      .modal-body {
+        padding: 30px !important;
+        position: relative !important;
+        flex: 1 1 auto !important;
+
+        .edit-form {
+          .form-group {
+            margin-bottom: 20px !important;
+
+            label {
+              display: block !important;
+              margin-bottom: 8px !important;
+              font-weight: 600 !important;
+              color: #2c3e50 !important;
+            }
+
+            .form-control {
+              width: 100% !important;
+              padding: 12px 15px !important;
+              border: 2px solid #ecf0f1 !important;
+              border-radius: 8px !important;
+              font-size: 1rem !important;
+              transition: all 0.3s ease !important;
+
+              &:focus {
+                outline: none !important;
+                border-color: #e74c3c !important;
+                box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1) !important;
+              }
+            }
+          }
+        }
+
+        .route-summary {
+          background: #f8f9fa !important;
+          padding: 15px !important;
+          border-radius: 8px !important;
+          margin: 15px 0 !important;
+          border-left: 4px solid #e74c3c !important;
+        }
+
+        .alert {
+          padding: 15px !important;
+          border-radius: 8px !important;
+          display: flex !important;
+          align-items: center !important;
+          gap: 10px !important;
+
+          &.alert-warning {
+            background: #fff3cd !important;
+            border: 1px solid #ffeaa7 !important;
+            color: #856404 !important;
+
+            i {
+              color: #f39c12 !important;
+            }
+          }
+        }
+      }
+
+      .modal-footer {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 15px !important;
+        padding: 20px 30px !important;
+        border-top: 1px solid #ecf0f1 !important;
+        background: #f8f9fa !important;
+        border-radius: 0 0 12px 12px !important;
+      }
+    }
+  }
+}
+
+.modal-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1040 !important;
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  opacity: 0 !important;
+  transition: opacity 0.3s ease !important;
+
+  &.show {
+    opacity: 1 !important;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,16 @@
+// Auth Layout Component Styles - Optimized for size
+.auth-layout {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 20%, #1b2735, #090a0f);
+  padding: 3rem 1rem;
+
+  .auth-shell {
+    width: 100%;
+    max-width: 520px;
+  }
+}
+
+/* Remove old nested styles no longer used */

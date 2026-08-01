@@ -1,0 +1,32 @@
+.flight-bookings-container { padding: 1.5rem; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem; }
+.header h1 { margin: 0 0 .25rem 0; font-size: 1.75rem; }
+.header p { margin: 0; color: #666; }
+.actions button { margin-left: .5rem; }
+.loading { text-align: center; padding: 3rem 1rem; color: #555; }
+.loading .spinner-border { width: 3rem; height: 3rem; margin-bottom: 1rem; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #555; }
+.empty-state i { font-size: 3rem; margin-bottom: .75rem; color: #0d6efd; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); gap: .75rem; margin-bottom: 1rem; }
+.stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; padding: .6rem .75rem; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.stat-card .label { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; color: #666; font-weight: 600; }
+.stat-card .value { font-size: 1.05rem; font-weight: 600; margin-top: .15rem; }
+.stat-card .value.revenue { color: #0a7c2f; }
+.stat-card .value.confirmed { color: #1365d1; }
+.stat-card .value.cancelled { color: #c62828; }
+.table { font-size: .85rem; }
+.table thead th { background: #f8f9fa; font-weight: 600; vertical-align: middle; }
+.passenger-name { font-weight: 600; }
+.sub { font-size: .7rem; color: #666; }
+.badge { font-size: .6rem; font-weight: 600; letter-spacing: .04em; padding: .35rem .45rem; border-radius: .4rem; }
+.status-badge.status-confirmed { background:#e6f4ea; color:#1e7a32; }
+.status-badge.status-cancelled { background:#fdecea; color:#c62828; }
+.status-badge.status-pending_payment { background:#fff4e5; color:#a66300; }
+.payment-badge.pay-completed { background:#e6f4ea; color:#1e7a32; }
+.payment-badge.pay-pending { background:#fff4e5; color:#a66300; }
+.payment-badge.pay-failed { background:#fdecea; color:#c62828; }
+.payment-badge.pay-refunded { background:#e3f2fd; color:#1565c0; }
+.payment-badge.pay-refund_pending { background:#f3e5f5; color:#6a1b9a; }
+.table-responsive { border: 1px solid #e5e7eb; border-radius: .5rem; background:#fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+@media (max-width: 900px) { .table-responsive { overflow-x:auto; } .stats { grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); } }
+

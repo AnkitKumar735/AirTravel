@@ -1,0 +1,442 @@
+.booking-history {
+  padding: 2rem 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+      background: #fff;
+  .page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    color: white;
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    }
+  }
+
+  // === Metrics Bar (summary cards) ===
+  .metrics-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0 0 2.25rem;
+  }
+  .metric-card {
+    flex: 1 1 180px;
+    min-width: 170px;
+    background: linear-gradient(135deg,#4b5563 0%, #364150 100%); // unified grey/silver palette
+    backdrop-filter: blur(6px) saturate(140%);
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+    padding: 0.9rem 1rem 0.85rem;
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    box-shadow: 0 4px 14px -6px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    transition: transform .35s cubic-bezier(.4,0,.2,1), box-shadow .45s ease;
+  }
+  .metric-card:before, .metric-card:after { content:''; position:absolute; pointer-events:none; }
+  .metric-card:before { inset:0; background: radial-gradient(circle at 78% 22%, rgba(255,255,255,.28), transparent 62%); mix-blend-mode: overlay; }
+  .metric-card:after { width:140%; height:140%; top:-20%; left:-20%; background: conic-gradient(from 220deg at 70% 30%, rgba(255,255,255,.12), rgba(255,255,255,0) 60%); opacity:.25; }
+  .metric-card:hover { transform: translateY(-4px); box-shadow: 0 10px 26px -10px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,0.16) inset; }
+  .metric-card:active { transform: translateY(-1px); }
+  // Remove special highlight coloring; keep uniform palette
+  .metric-card.highlight, .metric-card.total, .metric-card.confirmed, .metric-card.spent { background: linear-gradient(135deg,#525e6d 0%, #3d4854 100%); }
+  .metric-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: .75px; font-weight:600; opacity:.82; color:#e5e7eb; }
+  .metric-value { font-size: 1.5rem; font-weight:700; line-height:1.1; color:#f3f4f6; letter-spacing:-0.5px; font-variant-numeric: tabular-nums; }
+  .metric-sub { font-size:0.62rem; font-weight:600; padding:0.2rem 0.5rem 0.25rem; background: rgba(255,255,255,0.14); border-radius:6px; align-self:flex-start; color:#f1f5f9; letter-spacing:.45px; }
+  @media (max-width:640px){ .metrics-bar { gap:.75rem; } .metric-value { font-size:1.3rem; } }
+  // === End Metrics Bar ===
+
+  .booking-card {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: box-shadow 0.3s ease, transform 0.25s ease;
+    cursor: pointer;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+
+    &.expanded {
+      box-shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  .booking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+    backdrop-filter: blur(2px);
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chevron {
+      transition: transform 0.3s ease;
+      display: inline-flex;
+      color: #fff;
+      opacity: 0.75;
+
+      i {
+        font-size: 0.8rem;
+      }
+
+      &.rotated {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .payment-ref-badge {
+    background: #1e293b;
+    color: #f1f5f9;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    max-width: 110px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .booking-summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    padding: 0.85rem 1.25rem 1rem;
+    background: rgba(255, 255, 255, 0.04);
+
+    .summary-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+
+      .label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        opacity: 0.75;
+        color: #fff;
+      }
+
+      .value {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      &.flight {
+        .flight-num {
+          font-weight: 600;
+          font-size: 0.85rem;
+          color: #fff;
+        }
+
+        .route {
+          font-size: 0.7rem;
+          opacity: 0.8;
+        }
+      }
+
+      &.amount {
+        .value {
+          color: #fbbf24;
+        }
+      }
+    }
+  }
+
+  .details-panel {
+    background: linear-gradient(145deg, #0f172a, #1e293b);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 1.1rem 1.25rem 1.25rem;
+    animation: fadeSlide 0.35s ease;
+
+    .details-grid {
+      display: grid;
+      gap: 0.75rem 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+
+      .d-label {
+        font-size: 0.55rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        opacity: 0.65;
+        color: #e2e8f0;
+      }
+
+      .d-value {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #ffffff;
+        word-break: break-word;
+      }
+
+      .mono {
+        font-family: 'SFMono-Regular', Menlo, Monaco, monospace;
+        letter-spacing: 0.5px;
+        font-size: 0.65rem;
+      }
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .details-loading {
+      font-size: 0.7rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  }
+
+  .filter-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    background: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .filter-tab {
+    position: relative;
+    border: none;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.08));
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 0.8rem 0.95rem 0.8rem 2.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1;
+    transition: all 0.35s cubic-bezier(.4,.0,.2,1);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset, 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+  }
+
+  .filter-tab .tab-icon-wrapper {
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.3rem;
+    height: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.30);
+  }
+
+  .filter-tab .tab-icon { font-size: 0.7rem; }
+  .filter-tab .tab-icon.confirmed { color: #10b981; }
+  .filter-tab .tab-icon.cancelled { color: #ef4444; }
+
+  .filter-tab .tab-label { pointer-events: none; }
+
+  .filter-tab .badge {
+    background: linear-gradient(135deg,#2563eb,#6366f1);
+    color: #fff;
+    font-size: 0.55rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+
+  .filter-tab:hover:not(.active) {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.15));
+    transform: translateY(-2px);
+    box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+  }
+
+  .filter-tab:active:not(.active) {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  }
+
+  .filter-tab:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
+  }
+
+  .filter-tab.active {
+    background: linear-gradient(135deg,#3b82f6 0%,#6366f1 55%,#8b5cf6 100%);
+    color: #fff;
+    box-shadow: 0 14px 32px -10px rgba(59, 130, 246, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+  }
+
+  .filter-tab.active .tab-icon-wrapper { background: rgba(255, 255, 255, 0.3); }
+
+  .view-controls { display: flex; align-items: center; gap: 0.75rem; }
+
+  @media (max-width: 640px) {
+    .booking-history {
+      .booking-summary-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .details-panel .details-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .booking-history {
+      .booking-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .booking-body .flight-details {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2rem;
+
+        .flight-path {
+          order: 2;
+
+          .path-line {
+            width: 2px;
+            height: 30px;
+            margin: 0 auto;
+
+            .airplane-icon {
+              top: 50%;
+              left: 0;
+              transform: translate(-50%, -50%) rotate(90deg);
+            }
+          }
+        }
+      }
+
+      .booking-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  }
+
+  .filter-tab[data-value='ALL'] {
+    background: linear-gradient(145deg,#334155,#475569);
+  }
+  .filter-tab[data-value='ALL']:hover:not(.active) {
+    background: linear-gradient(145deg,#3b4d63,#546275);
+  }
+  .filter-tab[data-value='ALL'].active {
+    background: linear-gradient(135deg,#475569,#6366f1);
+    box-shadow: 0 14px 32px -10px rgba(99,102,241,0.45),0 0 0 1px rgba(255,255,255,0.25) inset;
+  }
+
+  .filter-tab[data-value='CONFIRMED'] {
+    background: linear-gradient(145deg,#0f766e,#0d9488);
+  }
+  .filter-tab[data-value='CONFIRMED']:hover:not(.active) {
+    background: linear-gradient(145deg,#119187,#10a497);
+  }
+  .filter-tab[data-value='CONFIRMED'].active {
+    background: linear-gradient(135deg,#0d9488,#14b8a6,#2dd4bf);
+    box-shadow: 0 14px 32px -10px rgba(20,184,166,0.55),0 0 0 1px rgba(255,255,255,0.25) inset;
+  }
+
+  .filter-tab[data-value='CANCELLED'] {
+    background: linear-gradient(145deg,#b91c1c,#dc2626);
+  }
+  .filter-tab[data-value='CANCELLED']:hover:not(.active) {
+    background: linear-gradient(145deg,#c22a2a,#e03434);
+  }
+  .filter-tab[data-value='CANCELLED'].active {
+    background: linear-gradient(135deg,#dc2626,#ef4444,#f87171);
+    box-shadow: 0 14px 32px -10px rgba(239,68,68,0.55),0 0 0 1px rgba(255,255,255,0.25) inset;
+  }
+
+  // High-contrast refresh button
+  .refresh-btn {
+    position: relative;
+    background: linear-gradient(135deg,#f59e0b,#d97706);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .4px;
+    padding: 0.65rem 1.1rem;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px -4px rgba(217,119,6,0.55),0 0 0 1px rgba(255,255,255,0.15) inset;
+    transition: background .35s cubic-bezier(.4,0,.2,1), transform .25s ease, box-shadow .35s ease;
+  }
+  .refresh-btn i { font-size: .85rem; }
+  .refresh-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(217,119,6,0.6),0 0 0 1px rgba(255,255,255,0.25) inset; }
+  .refresh-btn:active { transform: translateY(0); }
+  .refresh-btn:focus-visible { outline: 3px solid rgba(255,255,255,0.55); outline-offset: 3px; }
+  .refresh-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  /* Neutral grey/silver palette overrides for metric cards - cleaned (redundant rules removed) */
